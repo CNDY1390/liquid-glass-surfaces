@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Try draggable Liquid Glass tabs with WebGL2 refraction. Make Apple-style squircles with zero-dependency G2 SVG paths or the React 19 component.">
+    <link rel="canonical" href="https://glass.cndy.dev/">
+    <title>Liquid Glass Tabs &amp; G2 Squircles for the Web</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="license" href="../LICENSE?inline">
+    <link rel="license" href="./THIRD_PARTY_NOTICES.txt?url">
+    <link rel="license" href="./fonts/OFL.txt?url">
+    <link rel="license" href="./fonts/Inter-OFL.txt?url">
+    <link rel="license" href="./fonts/JetBrainsMono-OFL.txt?url">
+    <script type="module" src="/main.ts"></script>
+  </head>
+  <body>
+    <main>
+      <header class="intro">
+        <img src="/corner.svg" width="360" height="191" alt="Curvature comb of a G2 corner" draggable="false">
+        <h1>liquid-glass-surfaces</h1>
+        <p class="headline">Finely tuned Liquid Glass tabs and G2 continuous corners for the web.</p>
+      </header>
+
+      <section class="glass-demo" id="glass-title" aria-label="Liquid glass tabs demo" data-no-copy>
+        <div class="glass-stage" data-rounded>
+          <canvas class="glass-backdrop" aria-hidden="true"></canvas>
+          <div class="glass-mount"></div>
+        </div>
+        <p class="glass-error" hidden role="status"></p>
+      </section>
+
+      <section class="playground" aria-label="Shape playground" data-no-copy>
+        <div class="demo" data-rounded>
+          <div class="shape-editor">
+            <svg id="preview" viewBox="0 0 240 240" role="img" aria-label="Continuous shape">
+              <path id="shape" fill="none" stroke="#222" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+            </svg>
+            <button class="dimension radius" data-drag="radius" title="Drag horizontally or use arrow keys">Radius <output id="radius-value">48</output></button>
+            <button class="dimension width" data-drag="width" title="Drag horizontally or use arrow keys">Width <output id="width-value">240</output></button>
+            <button class="dimension height" data-drag="height" title="Drag vertically or use arrow keys">Height <output id="height-value">240</output></button>
+            <button class="edge width-edge" data-drag="width" aria-label="Resize width" tabindex="-1"></button>
+            <button class="edge height-edge" data-drag="height" aria-label="Resize height" tabindex="-1"></button>
+            <button class="corner tl" data-drag="radius" data-corner="tl" aria-label="Adjust radius from top left corner"></button>
+            <button class="corner tr" data-drag="radius" data-corner="tr" aria-label="Adjust radius from top right corner"></button>
+            <button class="corner br" data-drag="radius" data-corner="br" aria-label="Adjust radius from bottom right corner"></button>
+            <button class="corner bl" data-drag="radius" data-corner="bl" aria-label="Adjust radius from bottom left corner"></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="export" aria-label="Generated code">
+        <code id="css-code" data-rounded></code>
+        <div class="export-actions" data-no-copy>
+          <button class="copy-action" data-copy="css-code" data-rounded>Copy CSS</button>
+          <button class="copy-action" data-copy="svg" data-rounded>Copy SVG</button>
+        </div>
+      </section>
+
+      <section class="guide" aria-labelledby="getting-started">
+        <div class="section-heading">
+          <h2 id="getting-started">Getting Started</h2>
+          <a class="github-link" href="https://github.com/CNDY1390/liquid-glass-surfaces" target="_blank" rel="noreferrer" data-rounded data-no-copy>
+            <svg width="1.1em" height="1.1em" viewBox="0 0 15 15" aria-hidden="true"><path d="M7.49933 0.25C3.49635 0.25 0.25 3.49593 0.25 7.50024C0.25 10.703 2.32715 13.4206 5.2081 14.3797C5.57084 14.446 5.70302 14.2222 5.70302 14.0299C5.70302 13.8576 5.69679 13.4019 5.69323 12.797C3.67661 13.235 3.25112 11.825 3.25112 11.825C2.92132 10.9874 2.44599 10.7644 2.44599 10.7644C1.78773 10.3149 2.49584 10.3238 2.49584 10.3238C3.22353 10.375 3.60629 11.0711 3.60629 11.0711C4.25298 12.1788 5.30335 11.8588 5.71638 11.6732C5.78225 11.205 5.96962 10.8854 6.17658 10.7043C4.56675 10.5209 2.87415 9.89918 2.87415 7.12104C2.87415 6.32925 3.15677 5.68257 3.62053 5.17563C3.54576 4.99226 3.29697 4.25521 3.69174 3.25691C3.69174 3.25691 4.30015 3.06196 5.68522 3.99973C6.26337 3.83906 6.8838 3.75895 7.50022 3.75583C8.1162 3.75895 8.73619 3.83906 9.31523 3.99973C10.6994 3.06196 11.3069 3.25691 11.3069 3.25691C11.7026 4.25521 11.4538 4.99226 11.3795 5.17563C11.8441 5.68257 12.1245 6.32925 12.1245 7.12104C12.1245 9.9063 10.4292 10.5192 8.81452 10.6985C9.07444 10.9224 9.30633 11.3648 9.30633 12.0413C9.30633 13.0102 9.29742 13.7922 9.29742 14.0299C9.29742 14.2239 9.42828 14.4496 9.79591 14.3788C12.6746 13.4179 14.75 10.7025 14.75 7.50024C14.75 3.49593 11.5036 0.25 7.49933 0.25Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg> GitHub
+          </a>
+        </div>
+        <h3>Installation</h3>
+        <div class="package-managers" role="group" aria-label="Package manager" data-no-copy>
+          <!-- Package manager icons: Simple Icons (CC0). -->
+          <button type="button" data-package="npm" data-rounded aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg>npm</button>
+          <button type="button" data-package="bun" data-rounded aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22.596c6.628 0 12-4.338 12-9.688 0-3.318-2.057-6.248-5.219-7.986-1.286-.715-2.297-1.357-3.139-1.89C14.058 2.025 13.08 1.404 12 1.404c-1.097 0-2.334.785-3.966 1.821a49.92 49.92 0 0 1-2.816 1.697C2.057 6.66 0 9.59 0 12.908c0 5.35 5.372 9.687 12 9.687v.001ZM10.599 4.715c.334-.759.503-1.58.498-2.409 0-.145.202-.187.23-.029.658 2.783-.902 4.162-2.057 4.624-.124.048-.199-.121-.103-.209a5.763 5.763 0 0 0 1.432-1.977Zm2.058-.102a5.82 5.82 0 0 0-.782-2.306v-.016c-.069-.123.086-.263.185-.172 1.962 2.111 1.307 4.067.556 5.051-.082.103-.23-.003-.189-.126a5.85 5.85 0 0 0 .23-2.431Zm1.776-.561a5.727 5.727 0 0 0-1.612-1.806v-.014c-.112-.085-.024-.274.114-.218 2.595 1.087 2.774 3.18 2.459 4.407a.116.116 0 0 1-.049.071.11.11 0 0 1-.153-.026.122.122 0 0 1-.022-.083 5.891 5.891 0 0 0-.737-2.331Zm-5.087.561c-.617.546-1.282.76-2.063 1-.117 0-.195-.078-.156-.181 1.752-.909 2.376-1.649 2.999-2.778 0 0 .155-.118.188.085 0 .304-.349 1.329-.968 1.874Zm4.945 11.237a2.957 2.957 0 0 1-.937 1.553c-.346.346-.8.565-1.286.62a2.178 2.178 0 0 1-1.327-.62 2.955 2.955 0 0 1-.925-1.553.244.244 0 0 1 .064-.198.234.234 0 0 1 .193-.069h3.965a.226.226 0 0 1 .19.07c.05.053.073.125.063.197Zm-5.458-2.176a1.862 1.862 0 0 1-2.384-.245 1.98 1.98 0 0 1-.233-2.447c.207-.319.503-.566.848-.713a1.84 1.84 0 0 1 1.092-.11c.366.075.703.261.967.531a1.98 1.98 0 0 1 .408 2.114 1.931 1.931 0 0 1-.698.869v.001Zm8.495.005a1.86 1.86 0 0 1-2.381-.253 1.964 1.964 0 0 1-.547-1.366c0-.384.11-.76.32-1.079.207-.319.503-.567.849-.713a1.844 1.844 0 0 1 1.093-.108c.367.076.704.262.968.534a1.98 1.98 0 0 1 .4 2.117 1.932 1.932 0 0 1-.702.868Z"/></svg>Bun</button>
+          <button type="button" data-package="pnpm" data-rounded aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0v7.5h7.5V0zm8.25 0v7.5h7.498V0zm8.25 0v7.5H24V0zM2 2h3.5v3.5H2zm8.25 0h3.498v3.5H10.25zm8.25 0H22v3.5h-3.5zM8.25 8.25v7.5h7.498v-7.5zm8.25 0v7.5H24v-7.5zm2 2H22v3.5h-3.5zM0 16.5V24h7.5v-7.5zm8.25 0V24h7.498v-7.5zm8.25 0V24H24v-7.5z"/></svg>pnpm</button>
+        </div>
+        <div class="installation" data-rounded>
+          <code id="install-command">npm install liquid-glass-surfaces@next</code>
+          <button class="copy" type="button" data-copy="install-command" aria-label="Copy installation command" title="Copy command" data-rounded>
+            <svg class="clipboard" width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><path d="M5 2V1H10V2H5ZM4.75 0C4.33579 0 4 0.335786 4 0.75V1H3.5C2.67157 1 2 1.67157 2 2.5V12.5C2 13.3284 2.67157 14 3.5 14H11.5C12.3284 14 13 13.3284 13 12.5V2.5C13 1.67157 12.3284 1 11.5 1H11V0.75C11 0.335786 10.6642 0 10.25 0H4.75ZM11 2V2.25C11 2.66421 10.6642 3 10.25 3H4.75C4.33579 3 4 2.66421 4 2.25V2H3.5C3.22386 2 3 2.22386 3 2.5V12.5C3 12.7761 3.22386 13 3.5 13H11.5C11.7761 13 12 12.7761 12 12.5V2.5C12 2.22386 11.7761 2 11.5 2H11Z" fill="currentColor" stroke="currentColor" stroke-width=".1" fill-rule="evenodd"></path></svg>
+            <svg class="check" width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><path d="m3.5 7.5 3 3 5-7" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>
+          </button>
+        </div>
+        <span class="copy-status" role="status" data-no-copy></span>
+
+        <div class="usage">
+          <h3>SVG / JavaScript</h3>
+          Generate a G2 corner path from the shape’s width, height, and radius.
+          <code data-rounded><span class="hl-fade">&lt;svg width="240" height="240" viewBox="0 0 240 240"&gt;
+  </span><span class="hl-highlighted">&lt;path id="card-path" fill="#222"&gt;&lt;/path&gt;</span><span class="hl-fade">
+&lt;/svg&gt;</span></code>
+          <code data-rounded><span class="hl-fade">import { </span><span class="hl-highlighted">getSvgPath</span><span class="hl-fade"> } from </span><span class="hl-highlighted">'liquid-glass-surfaces'</span><span class="hl-fade">
+
+const d = </span><span class="hl-highlighted">getSvgPath</span><span class="hl-fade">({
+  width: 240,
+  height: 240,
+  cornerRadius: 48,
+})
+
+document.getElementById('card-path').setAttribute('d', d)</span></code>
+          <span>Regenerate the path when the dimensions change.</span>
+        </div>
+
+        <div class="usage">
+          <h3>React 19</h3>
+          Use <span class="code">Squircle</span> when the element can resize. It updates the path to fit.
+          <code data-rounded><span class="hl-fade">import { </span><span class="hl-highlighted">Squircle</span><span class="hl-fade"> } from </span><span class="hl-highlighted">'liquid-glass-surfaces/react'</span><span class="hl-fade">
+import </span><span class="hl-highlighted">'liquid-glass-surfaces/styles.css'</span><span class="hl-fade">
+import './app.css'
+
+export default function App() {
+  return </span><span class="hl-highlighted">&lt;Squircle className="shape" /&gt;</span><span class="hl-fade">
+}</span></code>
+          Paste the playground CSS into <span class="code">app.css</span>.
+        </div>
+
+        <div class="usage" id="glass-api">
+          <h3>Liquid Glass</h3>
+          Place the canvas <span class="code">#backdrop</span> and the tab mount <span class="code">#tabs</span> inside <span class="code">#scene</span>. WebGL2 samples that same canvas for refraction.
+          <code data-rounded>import { createLiquidTabs } from 'liquid-glass-surfaces/glass'
+import 'liquid-glass-surfaces/glass.css'
+
+const backdrop = document.querySelector('#backdrop')
+const tabs = createLiquidTabs({
+  host: document.querySelector('#tabs'),
+  labels: ['Home', 'New', 'Radio', 'Library'],
+  backdrop: {
+    element: document.querySelector('#scene'),
+    render: () =&gt; backdrop,
+  },
+  selected: 0,
+  height: 64,
+  tabWidth: 80,
+  theme: 'dark',
+  resolution: 1.5,
+  frost: 0.65,
+  accentColor: '#ffa056',
+})</code>
+          <dl class="glass-options">
+            <dt>selected</dt><dd>Initial tab index. Defaults to 0.</dd>
+            <dt>height / tabWidth</dt><dd>Bar height and resting width per tab in CSS pixels. Defaults are 64 / 80. The pressed capsule grows independently.</dd>
+            <dt>theme</dt><dd><span class="code">light</span> (default), <span class="code">dark</span> or <span class="code">auto</span> for backdrop-based contrast.</dd>
+            <dt>resolution</dt><dd>Multiplier on top of device pixel ratio. Defaults to 2. Use 1.5 for fewer pixels per frame.</dd>
+            <dt>frost</dt><dd>Strength of the background blur and tint, from 0 to 1. Defaults to 1. Lower it for clearer glass.</dd>
+            <dt>accentColor</dt><dd>Selected icon and label color as a six-digit hex value.</dd>
+            <dt>contourOpacity</dt><dd>Opacity of the optional outer outline, from 0 to 1. Defaults to 0.</dd>
+            <dt>drawIcon / onSelect</dt><dd>Optional callbacks for painting an icon and responding to a selection.</dd>
+          </dl>
+          Call <span class="code">tabs.refresh()</span> when the backdrop changes and <span class="code">tabs.destroy()</span> when unmounting.
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

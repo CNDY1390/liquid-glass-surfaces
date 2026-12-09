@@ -1,0 +1,15 @@
+{
+  "name": "liquid-glass-surfaces-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "5.3.1",
+    "@fontsource/alice": "5.3.1",
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "vite": "^8.3.5"
+  }
+}

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <style>
+    path { stroke: #202124; }
+    @media (prefers-color-scheme: dark) { path { stroke: #f1f3f4; } }
+  </style>
+  <path d="M12 39.3 8.5 35.2 M18.5 34.1 12.2 23.4 M24.5 31.1 19.3 15.5 M32 29.9V11 M39.5 31.1 44.7 15.5 M45.5 34.1 51.8 23.4 M52 39.3 55.5 35.2"
+        stroke-width="4.15" stroke-linecap="round"/>
+  <path d="M-3 54 1.08 49.92 C11.66 39.34 16.79 34.21 22.91 31.67 C28.73 29.27 35.27 29.27 41.09 31.67 C47.21 34.21 52.34 39.34 62.92 49.92 L67 54"
+        stroke-width="5.6" stroke-linejoin="round"/>
+</svg>
