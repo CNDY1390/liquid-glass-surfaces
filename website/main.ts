@@ -35,9 +35,9 @@ function update() {
   cssCode.textContent = `.shape {
   width: ${width}px;
   height: ${height}px;
-  --kyant-radius: ${radius}px;
-  --kyant-border: #222;
-  --kyant-border-width: 2px;
+  --continuous-corner-radius: ${radius}px;
+  --continuous-corner-border: #222;
+  --continuous-corner-border-width: 2px;
 }`
 }
 
