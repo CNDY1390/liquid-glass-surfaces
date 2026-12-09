@@ -94,3 +94,10 @@ https://github.com/JetBrains/JetBrainsMono
 
 macOS 27 Light wallpaper crop - Demo backdrop
 https://betaprofiles.com/wallpaper/macos-27-golden-gate-wallpaper/
+
+------------------------------------------------------------------------
+
+macOS 27 system cursors - Demo arrow and pointing hand © Apple Inc.
+https://github.com/Shugaev/macos-cursors
+The SVGs are conversions of the system vector artwork with cropped viewBoxes.
+The extraction scripts' MIT license does not cover the artwork.

@@ -1,16 +1,10 @@
 type Point = [x: number, y: number]
-type Cursor = 'arrow' | 'openhand' | 'closedhand'
+type Cursor = 'arrow' | 'pointinghand'
 
-const cursors: Record<Cursor, { path: string; hotspot: Point }> = {
-  arrow: { path: 'M5 3 L29 25 L18 26 L23 37 L17 40 L12 28 L5 35 Z', hotspot: [5, 3] },
-  openhand: {
-    path: 'M16 40 C10 36 7 31 5 26 C3 22 7 19 10 23 L14 27 L11 13 C10 9 15 8 16 12 L19 22 L17 7 C16 3 22 2 23 6 L25 21 L25 9 C25 5 31 5 31 9 L31 22 L33 15 C34 11 39 12 39 16 L38 28 C37 36 32 41 25 42 Z',
-    hotspot: [22, 19],
-  },
-  closedhand: {
-    path: 'M17 40 C11 37 6 32 4 27 C2 23 6 20 9 23 L13 26 L10 17 C9 13 14 11 16 15 L18 20 L16 11 C15 7 21 6 23 10 L25 18 L24 10 C24 6 30 7 31 11 L33 19 C32 15 37 14 39 18 C42 25 40 34 35 38 C30 42 23 43 17 40 Z',
-    hotspot: [21, 13],
-  },
+// System cursor hotspots, relative to the cropped SVG viewBoxes.
+const cursorHotspots: Record<Cursor, Point> = {
+  arrow: [5 / 24, 5 / 24],
+  pointinghand: [9.5 / 27, 5.5 / 27],
 }
 const startDelay = 1000
 const visibleRatio = 0.6
@@ -41,13 +35,13 @@ export function playGlassIntro(bar: HTMLElement, onClaim: () => void) {
   const cursor = document.createElement('div')
   cursor.className = 'glass-demo-cursor'
   overlay.append(cursor)
-  const graphic = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-  graphic.setAttribute('viewBox', '0 0 44 44')
-  const outline = document.createElementNS(graphic.namespaceURI, 'path')
-  outline.setAttribute('stroke-width', '2.2')
-  outline.setAttribute('stroke-linejoin', 'round')
-  graphic.append(outline)
-  cursor.append(graphic)
+  const images = new Map<Cursor, HTMLImageElement>()
+  for (const kind of Object.keys(cursorHotspots) as Cursor[]) {
+    const image = new Image()
+    image.alt = ''
+    image.src = `/cursors/${kind}.svg`
+    images.set(kind, image)
+  }
 
   const pointerId = 741
   let timer: ReturnType<typeof setTimeout>
@@ -57,27 +51,23 @@ export function playGlassIntro(bar: HTMLElement, onClaim: () => void) {
   let held = false
   let point: Point = [0, 0]
   let tilt = 0
-  let scale = 1
   let visibleCursor: Cursor | undefined
   const emit = (type: string, [x, y]: Point) => bar.dispatchEvent(new PointerEvent(type, {
     bubbles: true, pointerId, pointerType: 'mouse', isPrimary: true,
     clientX: x, clientY: y, button: type === 'pointermove' ? -1 : 0, buttons: held ? 1 : 0,
   }))
-  const show = (kind: Cursor, position: Point, angle: number, size = 1) => {
+  const show = (kind: Cursor, position: Point, angle: number) => {
     point = position
     tilt = angle
-    scale = size
-    const { path, hotspot: [hx, hy] } = cursors[kind]
+    const [hx, hy] = cursorHotspots[kind]
     if (visibleCursor !== kind) {
-      outline.setAttribute('d', path)
-      outline.setAttribute('fill', kind === 'arrow' ? '#151515' : '#fff')
-      outline.setAttribute('stroke', kind === 'arrow' ? '#fff' : '#151515')
+      cursor.replaceChildren(images.get(kind)!)
       visibleCursor = kind
     }
     // Keep the click point fixed while the artwork rotates or changes shape.
-    const anchor = `${hx / 44 * 100}% ${hy / 44 * 100}%`
+    const anchor = `${hx * 100}% ${hy * 100}%`
     cursor.style.transformOrigin = anchor
-    cursor.style.transform = `translate(${position[0]}px,${position[1]}px) translate(${-hx / 44 * 100}%,${-hy / 44 * 100}%) rotate(${angle}deg) scale(${size})`
+    cursor.style.transform = `translate(${position[0]}px,${position[1]}px) translate(${-hx * 100}%,${-hy * 100}%) rotate(${angle}deg)`
   }
 
   const observer = new IntersectionObserver(([entry]) => {
@@ -106,13 +96,13 @@ export function playGlassIntro(bar: HTMLElement, onClaim: () => void) {
       overlay.remove()
       return
     }
-    const from = point, angle = tilt, size = scale
+    const from = point, angle = tilt
     const direction = from[0] < innerWidth / 2 ? -1 : 1
     const exit = exitPath(from, direction)
     const began = performance.now()
     const leave = (now: number) => {
       const t = clamp((now - began) / exitDuration)
-      show('arrow', exit(t), angle * (1 - t), size + (1 - size) * ease(t))
+      show('arrow', exit(t), angle * (1 - t))
       if (t < 1) frame = requestAnimationFrame(leave)
       else overlay.remove()
     }
@@ -163,7 +153,7 @@ export function playGlassIntro(bar: HTMLElement, onClaim: () => void) {
     document.body.append(overlay)
     const exit = exitPath(to, -1)
     const startTime = performance.now()
-    const timing = { arrive: 680, grab: 770, pull: 970, settle: 1830, release: 1990, leave: 2140 }
+    const timing = { arrive: 680, pull: 880, settle: 1740, release: 1900, leave: 2050 }
     function step(now: number) {
       const t = Math.max(0, now - startTime)
       if (t >= timing.leave + exitDuration) return stop()
@@ -174,9 +164,6 @@ export function playGlassIntro(bar: HTMLElement, onClaim: () => void) {
         const p = ease(t / timing.arrive)
         point = glide([innerWidth + 52, from[1] + 76], [from[0] + 148, from[1] + 76], [from[0] + 66, from[1] - 9], from, p)
         angle = 10 * Math.sin(Math.PI * p)
-      } else if (t < timing.grab) {
-        point = from
-        kind = 'openhand'
       } else if (t < timing.release) {
         if (!held) {
           held = true
@@ -186,7 +173,7 @@ export function playGlassIntro(bar: HTMLElement, onClaim: () => void) {
         point = glide(from, [from[0] - (from[0] - to[0]) * 0.2, from[1] + 14], [to[0] + 48, to[1] - 18], to, ease(p))
         emit('pointermove', point)
         angle = -4 - 14 * Math.sin(Math.PI * p)
-        kind = 'closedhand'
+        kind = 'pointinghand'
       } else {
         if (held) {
           emit('pointermove', to)
@@ -196,17 +183,16 @@ export function playGlassIntro(bar: HTMLElement, onClaim: () => void) {
         const p = clamp((t - timing.leave) / exitDuration)
         point = exit(p)
         angle = -12 * Math.sin(Math.PI * ease(p))
-        kind = t < timing.leave ? 'openhand' : 'arrow'
       }
-      show(kind, point, angle, held ? 0.92 : 1)
+      show(kind, point, angle)
     }
     frame = requestAnimationFrame(step)
   }
 
   observer.observe(bar)
-  void document.fonts.ready.then(() => {
+  void Promise.all([document.fonts.ready, ...Array.from(images.values(), image => image.decode())]).then(() => {
     ready = true
     schedule()
-  })
+  }, stop)
   return stop
 }

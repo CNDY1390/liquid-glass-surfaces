@@ -28,7 +28,7 @@
   --glass-stage-fill: 0.55;
   --glass-height: 64px;
   --glass-accent: #ffa056;
-  --demo-cursor-size: 44px;
+  --demo-cursor-size: 42px;
 }
 
 * { box-sizing: border-box; }
