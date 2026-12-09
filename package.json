@@ -1,0 +1,87 @@
+{
+  "name": "liquid-glass-surfaces",
+  "version": "0.1.0-rc.0",
+  "description": "Finely tuned Liquid Glass tabs and G2 continuous corners for the web.",
+  "publishConfig": {
+    "tag": "next"
+  },
+  "author": "cndyrs",
+  "homepage": "https://github.com/CNDY1390/liquid-glass-surfaces",
+  "bugs": "https://github.com/CNDY1390/liquid-glass-surfaces/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CNDY1390/liquid-glass-surfaces.git"
+  },
+  "keywords": [
+    "continuous-corners",
+    "smooth-corners",
+    "squircle",
+    "rounded-rectangle",
+    "svg",
+    "clip-path",
+    "react",
+    "liquid-glass",
+    "webgl2",
+    "typescript"
+  ],
+  "type": "module",
+  "license": "Apache-2.0",
+  "files": [
+    "dist/*.js",
+    "dist/*.d.ts",
+    "dist/glass",
+    "dist/bundles",
+    "src/styles.css",
+    "src/styles.css.d.ts",
+    "src/glass/styles.css",
+    "LICENSE",
+    "README.md",
+    "README.zh-CN.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": {
+      "types": "./src/styles.css.d.ts",
+      "default": "./src/styles.css"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./glass": {
+      "types": "./dist/glass/index.d.ts",
+      "import": "./dist/glass/index.js"
+    },
+    "./glass.css": {
+      "types": "./src/styles.css.d.ts",
+      "default": "./src/glass/styles.css"
+    }
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "build": "tsc && node scripts/build-cdn.mjs",
+    "prepack": "npm run build"
+  },
+  "packageManager": "pnpm@10.33.0",
+  "peerDependencies": {
+    "react": ">=19 <20"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.14",
+    "react": "19.2.6",
+    "rolldown": "1.2.15",
+    "typescript": "6.0.3"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  }
+}

@@ -1,0 +1,18 @@
+[data-kyant-surface] {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  /* Square fallback keeps content visible before hydration; no alternate curve. */
+  border-radius: 0;
+  background: var(--kyant-fill, transparent);
+  box-shadow: inset 0 0 0 var(--kyant-border-width, 1px) var(--kyant-border, transparent);
+}
+[data-kyant-surface][data-kyant-ready] { background: transparent; box-shadow: none; }
+[data-kyant-measure] { position: absolute; width: var(--kyant-radius, 0px); height: 0; visibility: hidden; pointer-events: none; }
+[data-kyant-layer], [data-kyant-outline] { position: absolute; overflow: visible; pointer-events: none; }
+[data-kyant-layer] { z-index: -1; }
+[data-kyant-cast] { fill: var(--kyant-fill, transparent); filter: var(--kyant-shadow, none); }
+/* Keep the border above ordinary content and outside the shadow filter. */
+[data-kyant-outline] { z-index: 1; }
+[data-kyant-paint] { fill: none; stroke: var(--kyant-border, transparent); stroke-width: calc(2 * var(--kyant-border-width, 1px)); stroke-dasharray: var(--kyant-border-dasharray, none); vector-effect: non-scaling-stroke; }
+:is(span, a)[data-kyant-surface] { display: inline-block; }
