@@ -24,7 +24,7 @@ export function createGlassCapsule(host: HTMLElement, options: GlassCapsuleOptio
   const root = layer.attachShadow({ mode: 'open' })
   root.innerHTML = `<style>
     .lens, canvas { position:absolute; pointer-events:none }
-    .lens { inset:0; border-radius:999px; background:rgb(255 255 255 / var(--glass-tint-opacity,.42));
+    .lens { inset:0; border-radius:999px; background:rgb(255 255 255 / var(--glass-tint-opacity,.47));
       backdrop-filter:blur(var(--glass-blur,.65px)) }
     @supports (backdrop-filter:url(#lens-map)) {
       .lens { backdrop-filter:blur(var(--glass-blur,.65px)) url(#lens-map) }
