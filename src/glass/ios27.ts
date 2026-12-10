@@ -1,11 +1,11 @@
 import { getSvgPath } from '../geometry.js'
 import { shapeField } from './shape.js'
 
-export interface IOS27SurfaceOptions {
+export interface GlassCapsuleOptions {
   /** Maximum displacement at the rim, in CSS pixels. Defaults to 24. */
-  refraction?: number
-  /** Disable when the animation renderer already draws the rim. */
-  rim?: boolean
+  refractionAmount?: number
+  /** Disable when a separate renderer supplies highlights, shading and shadow. */
+  lighting?: boolean
 }
 
 const svgNS = 'http://www.w3.org/2000/svg'
@@ -15,16 +15,16 @@ const padding = 14
 /**
  * Mount a decorative capsule in an empty, sized backdrop layer. Put controls
  * above this layer as siblings. CSS transforms can animate the entire layer.
- * CSS variables --glass-tint and --glass-blur tune the white veil and blur.
+ * CSS variables --glass-tint-opacity and --glass-blur tune the white veil and blur.
  */
-export function createIOS27Surface(host: HTMLElement, options: IOS27SurfaceOptions = {}) {
+export function createGlassCapsule(host: HTMLElement, options: GlassCapsuleOptions = {}) {
   const layer = document.createElement('div')
   layer.style.cssText = 'display:block;position:relative;width:100%;height:100%;pointer-events:none'
   layer.setAttribute('aria-hidden', 'true')
   const root = layer.attachShadow({ mode: 'open' })
   root.innerHTML = `<style>
     .lens, canvas { position:absolute; pointer-events:none }
-    .lens { inset:0; border-radius:999px; background:rgb(255 255 255 / var(--glass-tint,.42));
+    .lens { inset:0; border-radius:999px; background:rgb(255 255 255 / var(--glass-tint-opacity,.42));
       backdrop-filter:blur(var(--glass-blur,.65px)) }
     @supports (backdrop-filter:url(#lens-map)) {
       .lens { backdrop-filter:blur(var(--glass-blur,.65px)) url(#lens-map) }
@@ -40,10 +40,10 @@ export function createIOS27Surface(host: HTMLElement, options: IOS27SurfaceOptio
   const filter = root.querySelector('filter')!
   const map = root.querySelector('feImage')!
   const displace = root.querySelector('feDisplacementMap')!
-  const rim = options.rim === false ? null : document.createElement('canvas')
-  if (rim) root.append(rim)
+  const lightingCanvas = options.lighting === false ? null : document.createElement('canvas')
+  if (lightingCanvas) root.append(lightingCanvas)
 
-  function setRefraction(amount: number) {
+  function setRefractionAmount(amount: number) {
     if (!Number.isFinite(amount) || amount < 0) throw new RangeError('Expected non-negative refraction')
     displace.setAttribute('scale', String(2 * amount))
   }
@@ -53,8 +53,8 @@ export function createIOS27Surface(host: HTMLElement, options: IOS27SurfaceOptio
     const radius = Math.min(width, height) / 2
     lens.style.clipPath = 'path("' + getSvgPath({ width, height, cornerRadius: radius }) + '")'
     const density = Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 1)))
-    const pad = rim ? padding : 0
-    const field = shapeField(width, height, radius, rim ? 50 : bevel, density, pad)
+    const pad = lightingCanvas ? padding : 0
+    const field = shapeField(width, height, radius, lightingCanvas ? 50 : bevel, density, pad)
     const canvas = document.createElement('canvas')
     canvas.width = Math.max(1, field.W - 2 * pad * density)
     canvas.height = Math.max(1, field.H - 2 * pad * density)
@@ -78,33 +78,39 @@ export function createIOS27Surface(host: HTMLElement, options: IOS27SurfaceOptio
       node.setAttribute('height', String(height))
     }
     map.setAttribute('href', canvas.toDataURL())
-    if (rim) drawRim(rim, width, height, field)
+    if (lightingCanvas) drawLighting(lightingCanvas, width, height, field)
   }
 
-  setRefraction(options.refraction ?? 24)
+  setRefractionAmount(options.refractionAmount ?? 24)
   host.append(layer)
   const observer = new ResizeObserver(([entry]) => resize(entry.contentRect.width, entry.contentRect.height))
   observer.observe(layer)
-  return { setRefraction, destroy() { observer.disconnect(); layer.remove() } }
+  return { setRefractionAmount, destroy() { observer.disconnect(); layer.remove() } }
 }
 
 // Resting iOS 27 profile fitted to the white and light-gray device references.
 // The black shoulder, additive white reflection and outside contour share one
 // signed distance field. Scrolling only recomposites the backdrop underneath.
-function drawRim(canvas: HTMLCanvasElement, w: number, h: number, field: ReturnType<typeof shapeField>) {
+function drawLighting(canvas: HTMLCanvasElement, w: number, h: number, field: ReturnType<typeof shapeField>) {
   canvas.width = field.W
   canvas.height = field.H
   canvas.style.cssText = `left:${-padding}px;top:${-padding}px;width:${w+2*padding}px;height:${h+2*padding}px`
   const ctx = canvas.getContext('2d')!
   const image = ctx.createImageData(field.W, field.H)
+  // The white reference settles at 253/255 through the centre. Only the rim
+  // can use the nearest edge's normal: that normal flips on the medial axis.
+  const faceDepth = Math.min(24, w / 2, h / 2)
   for (let i = 0; i < field.dist.length; i++) {
     const depth = field.dist[i]
     const ny = field.ny[i]
     const pole = Math.abs(ny)
     const inside = Math.max(0, depth)
     const shoulder = Math.max(-ny, 0) ** .942 + .51 * (1 - pole)
-    const shade = (20 * shoulder * Math.exp(-((inside / 20) ** 2)) + 4.594 * Math.max(ny, 0)) / 255
-    const sheen = Math.min(1, (250 * (ny > 0 ? 2 : 1) * pole ** 5.136 * Math.exp(-inside / .23)
+    const t = Math.max(0, Math.min(1, 2 * inside / faceDepth - 1))
+    const rimWeight = 1 - t * t * (3 - 2 * t)
+    const edgeShade = 20 * shoulder * Math.exp(-((inside / 20) ** 2)) + 2 * Math.max(ny, 0)
+    const shade = (2 + rimWeight * (edgeShade - 2)) / 255
+    const sheen = rimWeight * Math.min(1, (250 * (ny > 0 ? 2 : 1) * pole ** 5.136 * Math.exp(-inside / .23)
       + 9.764 * (ny > 0 ? 1.679 : 1) * pole ** 12 * Math.exp(-inside / 1.333)
       + 21.53 * Math.max(-ny, 0) * Math.exp(-inside / 8.24)) / 255)
     const coverage = Math.max(0, Math.min(1, depth * field.res + .5))
