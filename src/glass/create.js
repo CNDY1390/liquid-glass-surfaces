@@ -88,6 +88,10 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
 
   const events = new AbortController()
   const listen = (el, type, fn) => el.addEventListener(type, fn, { signal: events.signal })
+  // Some mobile WebViews start text selection even when pointerdown is canceled.
+  wrap.addEventListener('touchstart', event => {
+    if (event.cancelable) event.preventDefault()
+  }, { passive: false, signal: events.signal })
   const localX = e => {
     const r = wrap.getBoundingClientRect()
     return (e.clientX - r.left) * barW / r.width - pad - engine.frameState().barShift

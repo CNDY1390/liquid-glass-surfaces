@@ -1,4 +1,5 @@
-.liquid-tabs { position: relative; display: inline-flex; box-sizing: border-box; isolation: isolate; touch-action: none; user-select: none; -webkit-tap-highlight-color: transparent; font-family: inherit; }
+.liquid-tabs { position: relative; display: inline-flex; box-sizing: border-box; isolation: isolate; touch-action: none; -webkit-tap-highlight-color: transparent; font-family: inherit; }
 .liquid-tabs > canvas { position: absolute; pointer-events: none; z-index: -1; }
-.liquid-tabs > button { all: unset; flex: 1; min-width: 0; display: grid; place-items: center; color: transparent; font: inherit; cursor: pointer; user-select: none; border-radius: 999px; }
+.liquid-tabs > button { all: unset; flex: 1; min-width: 0; display: grid; place-items: center; color: transparent; font: inherit; cursor: pointer; border-radius: 999px; }
+.liquid-tabs, .liquid-tabs > button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .liquid-tabs > button:focus-visible { outline: 2px solid #777; outline-offset: -2px; }
