@@ -1,6 +1,6 @@
 {
   "name": "liquid-glass-surfaces",
-  "version": "0.1.0-rc.0",
+  "version": "0.1.0-rc.1",
   "description": "Finely tuned Liquid Glass tabs and G2 continuous corners for the web.",
   "publishConfig": {
     "tag": "next"
