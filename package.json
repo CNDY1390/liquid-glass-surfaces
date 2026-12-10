@@ -55,6 +55,10 @@
       "types": "./dist/glass/index.d.ts",
       "import": "./dist/glass/index.js"
     },
+    "./glass/ios27": {
+      "types": "./dist/glass/ios27.d.ts",
+      "import": "./dist/glass/ios27.js"
+    },
     "./glass.css": {
       "types": "./src/styles.css.d.ts",
       "default": "./src/glass/styles.css"

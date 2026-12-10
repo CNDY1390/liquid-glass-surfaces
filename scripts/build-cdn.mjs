@@ -11,6 +11,7 @@ const release = new URL(`${name}/${version}/`, cdn)
 const entries = {
   'corners.min.js': 'dist/index.js',
   'glass.min.js': 'dist/glass/index.js',
+  'ios27.min.js': 'dist/glass/ios27.js',
 }
 
 await mkdir(bundles, { recursive: true })
