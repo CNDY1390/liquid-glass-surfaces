@@ -104,7 +104,7 @@ export function createLiquidTabs({ host, labels, backdrop, selected = 0, theme =
     const index = clamp(Math.floor(x / tabWidth), 0, labels.length - 1)
     pointer = e.pointerId
     if (e.isTrusted) wrap.setPointerCapture(e.pointerId)
-    if (index !== engine.index) engine.select(index, { hold: true })
+    if (index !== engine.index) engine.select(index, { holdAt: x })
     else engine.dragStart(x)
   })
   listen(wrap, 'pointermove', e => {

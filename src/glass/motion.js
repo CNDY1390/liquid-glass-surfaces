@@ -74,12 +74,13 @@ export class GlassEngine {
     this._launch(i, this.env.autoSelectSpeed ?? 1)
   }
 
-  select(i, { hold = false } = {}) {
+  select(i, { holdAt } = {}) {
     i = clamp(i, 0, this.tabCount - 1)
     if (i === this.index) return
     this._launch(i)
-    if (hold) {
+    if (holdAt !== undefined) {
       this.mode = 'holding'
+      this.heldX = holdAt
       this.interactive.setTarget(1)
     }
     this.env.onSelect?.(i)
@@ -126,11 +127,11 @@ export class GlassEngine {
     this.sx.snap(1); this.sy.snap(1)
     this.vel.snap(0)
   }
-  dragStart(barX) {
+  dragStart(barX, center = this.x.x) {
     this.clockRate = 1
     this.mode = 'dragging'
     this.interactive.setTarget(1)
-    this._drag = { grabOffset: barX - this.x.x, lastX: barX, panel: this.barRaw.x }
+    this._drag = { grabOffset: barX - center, lastX: barX, panel: this.barRaw.x }
     this.tracker.reset()
     this._press()
     this.x.setParams(this.cfg.motion.position)
@@ -139,6 +140,9 @@ export class GlassEngine {
   }
 
   dragMove(barX) {
+    if (this.mode === 'holding' && Math.abs(barX - this.heldX) >= 1) {
+      this.dragStart(this.heldX, this.x.target)
+    }
     const d = this._drag
     if (!d) return
     const dx = barX - d.lastX
